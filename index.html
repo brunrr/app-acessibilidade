@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B0F17">
+  <title>Meu espaço — Hub de acessibilidade</title>
+<style>
+/* tokens.css */
+:root {
+  color-scheme: dark;
+  --background: #0B0F17;
+  --surface: #151C2C;
+  --surface-raised: #1D2940;
+  --text: #F5F7FF;
+  --text-secondary: #B6C4D9;
+  --border: #687C9B;
+  --accent: #91EDCE;
+  --help-surface: #5B202B;
+  --help-border: #FFB4B9;
+  --emergency-background: #42151D;
+  --space: 24px;
+  --target-height: 112px;
+  --topbar-height: 144px;
+  --bottom-bar-height: 144px;
+  --radius: 16px;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 20px;
+}
+
+/* accessible-button.css */
+.accessible-button {
+  position: relative;
+  min-height: 112px;
+  padding: 24px;
+  border: 3px solid #687c9b;
+  border-radius: 12px;
+  background: #151c2c;
+  color: #f5f7ff;
+  font: 600 1.25rem/1.4 system-ui, sans-serif;
+  cursor: pointer;
+  --activation-progress: 0;
+}
+.accessible-button::after {
+  content: '';
+  position: absolute;
+  inset: auto 8px 6px;
+  height: 6px;
+  background: #91edce;
+  transform: scaleX(var(--activation-progress));
+  transform-origin: left;
+  pointer-events: none;
+}
+.accessible-button:focus-visible,
+.accessible-button.is-scanning {
+  outline: 4px solid #91edce;
+  outline-offset: 4px;
+}
+.accessible-button.is-dwelling { border-color: #91edce; }
+.accessible-button:disabled,
+.accessible-button[aria-disabled='true'] { cursor: default; border-style: dashed; }
+/* Sem animação decorativa; a barra comunica o tempo de acionamento. */
+
+/* app.css */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--background); color: var(--text); line-height: 1.5; }
+button, input { font: inherit; }
+button { min-height: var(--target-height); color: var(--text); }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); letter-spacing: -.025em; line-height: 1.2; }
+h2 { font-size: 1.6rem; line-height: 1.25; overflow-wrap: anywhere; }
+.accessible-button { min-height: var(--target-height); border-radius: var(--radius); border-color: var(--border); background: var(--surface); font-size: 1rem; overflow-wrap: anywhere; }
+.accessible-button:hover { background: var(--surface-raised); }
+.accessible-button:focus-visible { outline: 4px solid var(--accent); outline-offset: 4px; }
+.topbar { position: fixed; z-index: 10; inset: 0 0 auto; height: var(--topbar-height); padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: var(--space); background: var(--background); border-bottom: 1px solid #35425A; }
+.device-status { display: flex; align-items: center; gap: 40px; }
+.clock, .battery { display: flex; flex-direction: column; }
+.clock time { font-size: 1.8rem; font-weight: 650; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.clock span, .battery span:last-child { color: var(--text-secondary); font-size: .75rem; }
+.battery span:first-child { font-weight: 650; font-size: 1.1rem; }
+.help-button.accessible-button { background: var(--help-surface); border-color: var(--help-border); min-width: 180px; letter-spacing: .05em; font-weight: 750; }
+.help-button.accessible-button:hover { background: #74313C; }
+.home-main { max-width: 1200px; margin: 0 auto; padding: calc(var(--topbar-height) + 20px) 32px calc(var(--bottom-bar-height) + env(safe-area-inset-bottom) + 32px); }
+.page-heading { display: flex; justify-content: space-between; align-items: center; gap: var(--space); }
+.eyebrow { font-size: .65rem; letter-spacing: .13em; font-weight: 650; color: var(--text-secondary); margin-bottom: 8px; }
+.mode-label { font-size: .75rem; color: var(--accent); text-align: right; }
+.intro { margin: 12px 0 16px; color: var(--text-secondary); }
+.hub-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space); }
+.hub-card.accessible-button { min-height: clamp(112px, calc((100dvh - 512px) / 2), 220px); padding: 28px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; }
+.card-label { font-size: clamp(1rem, 2.5vw, 1.45rem); font-weight: 650; }
+.card-description { margin-top: 10px; font-size: 1rem; font-weight: 400; color: var(--text-secondary); }
+.bottom-bar { position: fixed; z-index: 10; inset: auto 0 0; min-height: var(--bottom-bar-height); padding: 16px 24px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid #35425A; background: var(--background); }
+.bottom-actions { max-width: 1136px; margin: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space); }
+.bottom-actions .accessible-button { min-width: 0; }
+dialog { color: var(--text); border: 2px solid var(--border); background: var(--background); padding: 0; }
+dialog::backdrop { background: rgb(3 7 14 / 86%); }
+.modal-open { overflow: hidden; }
+.sheet { position: fixed; inset: 0; width: min(900px, calc(100% - 48px)); max-width: none; max-height: calc(100dvh - 48px); border-radius: 20px; }
+.sheet[open] { display: flex; flex-direction: column; }
+.sheet-header { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: var(--space); padding: 20px 24px; border-bottom: 1px solid var(--border); }
+.sheet-header h2:focus { outline: none; }
+.sheet-content { padding: 24px; overflow-y: auto; overscroll-behavior: contain; }
+.sheet-intro { color: var(--text-secondary); margin-bottom: 24px; }
+.shortcut-list { display: grid; gap: var(--space); }
+.shortcut-button.accessible-button { text-align: left; width: 100%; }
+.shortcut-name { display: block; font-size: 1.1rem; }
+.shortcut-host { display: block; font-weight: 400; font-size: 1rem; color: var(--text-secondary); margin-top: 6px; overflow-wrap: anywhere; }
+.edit-shortcuts { margin-top: 24px; width: 100%; }
+.local-status:not(:empty) { margin-top: 24px; color: var(--accent); }
+.sheet-footer { padding: 20px 24px; border-top: 1px solid var(--border); flex-shrink: 0; }
+.sheet-footer button { width: 100%; }
+.editor { display: grid; gap: 24px; }
+.editor label { display: grid; gap: 12px; }
+.editor input { width: 100%; min-width: 0; min-height: 96px; padding: 20px; border: 2px solid var(--border); border-radius: 12px; color: var(--text); background: var(--surface); }
+.editor input:focus-visible { outline: 4px solid var(--accent); outline-offset: 4px; }
+.editor-hint { color: var(--text-secondary); }
+.form-error { color: #FFB4B9; }
+.emergency { position: fixed; inset: 0; margin: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; border: 6px solid var(--help-border); background: var(--emergency-background); }
+.emergency[open] { display: flex; flex-direction: column; }
+.emergency .sheet-header, .emergency .sheet-footer { border-color: var(--help-border); }
+.emergency-label { font-weight: 700; letter-spacing: .08em; }
+.emergency-content { flex: 1; min-height: 0; overflow: auto; padding: 32px 24px; display: flex; flex-direction: column; justify-content: safe center; align-items: center; gap: 24px; text-align: center; }
+.emergency-content h2 { font-size: clamp(2rem, 7vw, 4rem); }
+.emergency-content > p { font-size: clamp(1rem, 3vw, 1.5rem); }
+.emergency-content .eyebrow { color: var(--help-border); }
+.emergency-content .emergency-note { font-size: 1rem; }
+#help-audio-status { font-size: 1rem; }
+.emergency .sheet-footer button { background: var(--text); color: var(--background); border-color: var(--text); }
+.notice { position: fixed; z-index: 11; bottom: calc(var(--bottom-bar-height) + env(safe-area-inset-bottom) + 16px); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 16px 24px; border: 2px solid var(--accent); border-radius: 12px; background: var(--surface); pointer-events: none; }
+.notice:empty { display: none; }
+.startup-message { position: fixed; z-index: 30; inset: 20px 20px auto; background: var(--help-surface); color: var(--text); padding: 24px; border: 2px solid var(--help-border); }
+@media (max-width: 600px) {
+  :root { --space: 16px; --target-height: 96px; --topbar-height: 128px; --bottom-bar-height: 128px; }
+  .topbar { padding: 16px; gap: 16px; }
+  .device-status { gap: 16px; }
+  .clock time { font-size: 1.2rem; }
+  .clock span { font-size: .65rem; }
+  .battery span:first-child { font-size: .9rem; }
+  .battery span:last-child { max-width: 68px; font-size: .6rem; }
+  .help-button.accessible-button { min-width: 112px; padding: 16px; }
+  .home-main { padding-left: 16px; padding-right: 16px; }
+  .page-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .eyebrow { font-size: .6rem; }
+  .intro { font-size: .9rem; }
+  .hub-card.accessible-button { padding: 20px 16px; min-height: 160px; }
+  .card-description { display: none; }
+  .bottom-bar { padding-left: 16px; padding-right: 16px; }
+  .bottom-actions .accessible-button { padding: 16px; }
+  .sheet { width: 100%; max-height: 100dvh; border-radius: 0; }
+  .sheet-header, .sheet-footer { padding: 16px; }
+  .sheet-header h2 { font-size: 1.2rem; }
+  .sheet-content { padding: 24px 16px; }
+  .emergency-label { font-size: .8rem; }
+  .emergency-content { padding: 24px 16px; gap: 16px; }
+}
+@media (max-height: 560px) {
+  .emergency-content { justify-content: flex-start; }
+}
+@media (min-width: 601px) and (max-height: 800px) {
+  .hub-card.accessible-button { padding: 20px; }
+  .card-description { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+
+</style>
+</head>
+<body>
+  <div id="home">
+    <header class="topbar">
+      <div class="device-status">
+        <div class="clock"><time id="clock" aria-label="Horário atual"></time><span id="date">Hoje</span></div>
+        <div class="battery"><span id="battery-level">80%</span><span id="battery-source">Bateria simulada</span></div>
+      </div>
+      <button class="help-button" data-action="help">AJUDA</button>
+    </header>
+
+    <main class="home-main" id="main">
+      <div class="page-heading">
+        <div><p class="eyebrow">SEU HUB DE ACESSIBILIDADE</p><h1>Meu espaço</h1></div>
+        <p id="control-mode" class="mode-label">Toque direto</p>
+      </div>
+      <p class="intro">O que você quer fazer agora?</p>
+      <div class="hub-grid" role="group" aria-label="Atalhos de lazer">
+        <button class="hub-card" data-action="category" data-category="music"><span class="card-label">Músicas</span><span class="card-description">Rádios e playlists</span></button>
+        <button class="hub-card" data-action="category" data-category="videos"><span class="card-label">YouTube / Vídeos</span><span class="card-description">Seus vídeos favoritos</span></button>
+        <button class="hub-card" data-action="category" data-category="movies"><span class="card-label">Filmes / Séries</span><span class="card-description">Escolha o que assistir</span></button>
+        <button class="hub-card" data-action="category" data-category="games"><span class="card-label">Jogos</span><span class="card-description">Uma pausa para se divertir</span></button>
+      </div>
+    </main>
+
+    <footer class="bottom-bar" aria-label="Comunicação e controle">
+      <div class="bottom-actions">
+        <button data-action="phrases">Falar / Frases</button>
+        <button data-action="settings">Ajustes</button>
+      </div>
+    </footer>
+  </div>
+
+  <dialog id="shortcuts-dialog" class="sheet" aria-labelledby="shortcuts-title">
+    <header class="sheet-header"><h2 id="shortcuts-title" tabindex="-1">Atalhos</h2><button class="help-button" data-action="help">AJUDA</button></header>
+    <div id="shortcuts-content" class="sheet-content"></div>
+    <footer class="sheet-footer"><button id="shortcuts-back" data-action="back">Voltar para o início</button></footer>
+  </dialog>
+
+  <dialog id="help-dialog" class="emergency" role="alertdialog" aria-modal="true" aria-labelledby="help-title" aria-describedby="help-description">
+    <header class="sheet-header"><span class="emergency-label">ALERTA LOCAL</span><button class="help-button" data-action="help">AJUDA</button></header>
+    <div class="emergency-content">
+      <p class="eyebrow">ATENÇÃO</p>
+      <h2 id="help-title">Preciso de ajuda</h2>
+      <p id="help-description">Por favor, venha até mim.</p>
+      <p id="help-audio-status" role="status">Preparando aviso sonoro…</p>
+      <p class="emergency-note">Este alerta toca apenas neste dispositivo.</p>
+    </div>
+    <footer class="sheet-footer"><button id="help-close" data-action="close-help" autofocus>Fechar / Cancelar alerta</button></footer>
+  </dialog>
+
+  <p id="notice" class="notice" role="status" aria-live="polite" aria-atomic="true"></p>
+  <noscript><p class="startup-message">Ative o JavaScript para usar os controles desta Home.</p></noscript>
+<script>
+(() => {
+'use strict';
+
+/* INICIO store.js */
+const TIME_OPTIONS = Object.freeze([500, 1000, 1500, 2000, 3000]);
+const DEBOUNCE_OPTIONS = Object.freeze([500, 1000, 1500]);
+const DEFAULT_SETTINGS = Object.freeze({ mode: 'touch', dwellMs: 1500, scanMs: 1500, debounceMs: 1000 });
+const STORAGE_KEY = 'ela.accessibility.v1';
+const modes = ['touch', 'dwell', 'scan', 'voice'];
+
+function normalize(value = {}) {
+  return Object.freeze(Object.fromEntries(Object.entries(DEFAULT_SETTINGS).map(([key, fallback]) => {
+    const allowed = key === 'mode' ? modes : key === 'debounceMs' ? DEBOUNCE_OPTIONS : TIME_OPTIONS;
+    return [key, allowed.includes(value?.[key]) ? value[key] : fallback];
+  })));
+}
+
+function createAccessibilityStore({ storage, onStorageError = () => {} } = {}) {
+  const report = error => { try { onStorageError(error); } catch { /* Um aviso não interrompe os controles. */ } };
+  if (storage === undefined) {
+    try { storage = globalThis.localStorage; } catch (error) { report(error); }
+  }
+  let initial;
+  try { initial = JSON.parse(storage?.getItem(STORAGE_KEY) ?? 'null'); } catch (error) { report(error); }
+  let state = normalize(initial);
+  const listeners = new Set();
+  return {
+    getState: () => state,
+    setSettings(patch) {
+      const next = normalize({ ...state, ...patch });
+      if (Object.keys(next).every(key => next[key] === state[key])) return state;
+      state = next;
+      try { storage?.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (error) { report(error); }
+      for (const listener of [...listeners]) listener(state);
+      return state;
+    },
+    subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
+  };
+}
+
+const accessibilityStore = createAccessibilityStore();
+
+/* FIM store.js */
+
+/* INICIO controller.js */
+const browserClock = {
+  now: () => performance.now(),
+  setTimeout: (fn, ms) => setTimeout(fn, ms),
+  clearTimeout: id => clearTimeout(id),
+};
+
+// Uma instância por superfície ativa. A ordem de registro define a varredura.
+class AccessibilityController {
+  constructor({ store = accessibilityStore, document = globalThis.document, clock = browserClock } = {}) {
+    this.store = store;
+    this.document = document;
+    this.clock = clock;
+    this.buttons = [];
+    this.current = null;
+    this.blockedUntil = 0;
+    this.paused = Boolean(document?.hidden);
+    this.destroyed = false;
+    this.onKey = event => {
+      if (this.store.getState().mode !== 'scan' || ![' ', 'Enter'].includes(event.key)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!event.repeat) this.select();
+    };
+    this.onClick = event => {
+      if (this.store.getState().mode !== 'scan') return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      this.select();
+    };
+    this.onVisibility = () => this.setPaused(Boolean(document.hidden));
+    this.onBlur = () => this.setPaused(true);
+    this.onFocus = () => this.setPaused(Boolean(document?.hidden));
+    document?.addEventListener('keydown', this.onKey, true);
+    document?.addEventListener('click', this.onClick, true);
+    document?.addEventListener('visibilitychange', this.onVisibility);
+    document?.defaultView?.addEventListener('blur', this.onBlur);
+    document?.defaultView?.addEventListener('focus', this.onFocus);
+    this.unsubscribe = store.subscribe(() => this.reset());
+  }
+  register(button) {
+    this.buttons.push(button);
+    this.reset();
+    return () => { this.buttons = this.buttons.filter(item => item !== button); this.reset(); };
+  }
+  setPaused(paused) { this.paused = paused; this.reset(); }
+  activate(button, source) {
+    const now = this.clock.now();
+    if (this.destroyed || this.paused || !button.available() || now < this.blockedUntil) return false;
+    // Bloqueio global também evita que o segundo clique alcance outra tela/botão.
+    this.blockedUntil = now + this.store.getState().debounceMs;
+    button.onActivate({ source, button: button.element });
+    return true;
+  }
+  select() {
+    if (this.current) this.activate(this.current, 'scan');
+  }
+  simulateVoice(button) {
+    return this.store.getState().mode === 'voice' && this.activate(button, 'voice');
+  }
+  reset() {
+    this.clock.clearTimeout(this.timer);
+    for (const button of this.buttons) { button.cancelDwell(); button.setScan(false, 0); }
+    this.current = null;
+    this.cycleStart = this.clock.now();
+    if (!this.destroyed && !this.paused && this.store.getState().mode === 'scan' && this.buttons.length) this.tick();
+  }
+  tick() {
+    const available = this.buttons.filter(button => button.available());
+    if (!available.includes(this.current)) {
+      this.current?.setScan(false, 0);
+      this.current = available[0] ?? null;
+      this.cycleStart = this.clock.now();
+    }
+    const duration = this.store.getState().scanMs;
+    const elapsed = this.clock.now() - this.cycleStart;
+    if (elapsed >= duration && this.current) {
+      const index = available.indexOf(this.current);
+      this.current.setScan(false, 0);
+      this.current = available[(index + 1) % available.length];
+      this.cycleStart = this.clock.now();
+    }
+    this.current?.setScan(true, (this.clock.now() - this.cycleStart) / duration);
+    this.timer = this.clock.setTimeout(() => this.tick(), 25);
+  }
+  destroy() {
+    this.destroyed = true;
+    this.reset();
+    this.unsubscribe();
+    this.document?.removeEventListener('keydown', this.onKey, true);
+    this.document?.removeEventListener('click', this.onClick, true);
+    this.document?.removeEventListener('visibilitychange', this.onVisibility);
+    this.document?.defaultView?.removeEventListener('blur', this.onBlur);
+    this.document?.defaultView?.removeEventListener('focus', this.onFocus);
+  }
+}
+
+/* FIM controller.js */
+
+/* INICIO AccessibleButton.js */
+// Enriquece um <button> nativo; preserva rótulo, semântica e foco de teclado.
+class AccessibleButton {
+  constructor(element, { controller, onActivate }) {
+    if (element.tagName !== 'BUTTON') throw new TypeError('AccessibleButton requer um <button>.');
+    if (typeof onActivate !== 'function') throw new TypeError('Informe onActivate.');
+    this.element = element;
+    this.controller = controller;
+    this.onActivate = onActivate;
+    this.destroyed = false;
+    element.type = 'button';
+    element.classList.add('accessible-button');
+    this.onEnter = event => {
+      if (event.pointerType !== 'touch') this.startDwell();
+    };
+    this.onLeave = () => this.cancelDwell();
+    this.onClick = event => {
+      const mode = controller.store.getState().mode;
+      // detail=0 mantém ativação por teclado/tecnologia assistiva nos modos complementares.
+      if (mode === 'touch' || (mode !== 'scan' && event.detail === 0)) controller.activate(this, 'direct');
+    };
+    this.onKey = event => { if (event.repeat && [' ', 'Enter'].includes(event.key)) event.preventDefault(); };
+    element.addEventListener('pointerenter', this.onEnter);
+    element.addEventListener('pointerleave', this.onLeave);
+    element.addEventListener('pointercancel', this.onLeave);
+    element.addEventListener('click', this.onClick);
+    element.addEventListener('keydown', this.onKey);
+    this.unregister = controller.register(this);
+  }
+  available() {
+    const element = this.element;
+    return !this.destroyed && element.isConnected && !element.disabled &&
+      element.getAttribute('aria-disabled') !== 'true' &&
+      !element.closest('[hidden], [inert], [aria-hidden="true"]') && element.getClientRects().length > 0;
+  }
+  progress(value) { this.element.style.setProperty('--activation-progress', Math.max(0, Math.min(1, value))); }
+  setScan(active, progress) {
+    this.element.classList.toggle('is-scanning', active);
+    this.progress(progress);
+  }
+  startDwell() {
+    const { controller } = this;
+    if (this.dwellActive || controller.paused || controller.store.getState().mode !== 'dwell' || !this.available()) return;
+    this.dwellActive = true;
+    this.element.classList.add('is-dwelling');
+    const start = controller.clock.now();
+    const duration = controller.store.getState().dwellMs;
+    const tick = () => {
+      if (!this.available() || controller.paused || controller.store.getState().mode !== 'dwell') { this.cancelDwell(); return; }
+      const elapsed = controller.clock.now() - start;
+      this.progress(elapsed / duration);
+      if (elapsed >= duration) {
+        controller.activate(this, 'dwell');
+        // Só rearmar após sair e entrar novamente, mesmo depois do debounce.
+        return;
+      }
+      this.dwellTimer = controller.clock.setTimeout(tick, 25);
+    };
+    tick();
+  }
+  cancelDwell() {
+    this.controller.clock.clearTimeout(this.dwellTimer);
+    this.dwellActive = false;
+    this.element.classList.remove('is-dwelling');
+    this.progress(0);
+  }
+  destroy() {
+    this.destroyed = true;
+    this.cancelDwell();
+    this.unregister();
+    this.element.classList.remove('accessible-button', 'is-scanning');
+    this.element.style.removeProperty('--activation-progress');
+    this.element.removeEventListener('pointerenter', this.onEnter);
+    this.element.removeEventListener('pointerleave', this.onLeave);
+    this.element.removeEventListener('pointercancel', this.onLeave);
+    this.element.removeEventListener('click', this.onClick);
+    this.element.removeEventListener('keydown', this.onKey);
+  }
+}
+
+/* FIM AccessibleButton.js */
+
+/* INICIO help-alert.js */
+// Aviso simples de 0,6 s. Não modifica volume ou mudo do sistema.
+function createHelpAlert({ AudioContext = globalThis.AudioContext ?? globalThis.webkitAudioContext } = {}) {
+  let context;
+  let oscillator;
+  let gain;
+  let generation = 0;
+  function stop() {
+    generation++;
+    try { oscillator?.stop(); } catch { /* Já terminou. */ }
+    oscillator?.disconnect();
+    gain?.disconnect();
+    oscillator = gain = undefined;
+  }
+  return {
+    stop,
+    async play() {
+      stop();
+      const token = generation;
+      let timeout;
+      try {
+        if (!AudioContext) throw Error('Audio unavailable');
+        context ??= new AudioContext();
+        if (context.state !== 'running') {
+          await Promise.race([
+            context.resume(),
+            new Promise((_, reject) => { timeout = setTimeout(() => reject(Error('Audio blocked')), 800); }),
+          ]);
+        }
+        if (token !== generation) return false;
+        if (context.state !== 'running') throw Error('Audio blocked');
+        oscillator = context.createOscillator();
+        gain = context.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.value = 880;
+        const now = context.currentTime;
+        gain.gain.setValueAtTime(0, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + 0.03);
+        gain.gain.setValueAtTime(0.18, now + 0.5);
+        gain.gain.linearRampToValueAtTime(0, now + 0.6);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start(now);
+        oscillator.stop(now + 0.6);
+        return true;
+      } catch {
+        if (token === generation) stop();
+        return false;
+      } finally { clearTimeout(timeout); }
+    },
+  };
+}
+
+/* FIM help-alert.js */
+
+/* INICIO shortcuts.js */
+const SHORTCUTS_KEY = 'ela.shortcuts.v1';
+const CATEGORIES = Object.freeze({
+  music: { title: 'Músicas', items: [
+    { name: 'Spotify', url: 'https://open.spotify.com/' },
+    { name: 'Deezer', url: 'https://www.deezer.com/' },
+    { name: 'YouTube Music', url: 'https://music.youtube.com/' },
+  ] },
+  videos: { title: 'YouTube / Vídeos', items: [
+    { name: 'YouTube', url: 'https://www.youtube.com/' },
+    { name: 'Vimeo', url: 'https://vimeo.com/' },
+    { name: 'TED em português', url: 'https://www.ted.com/talks?language=pt-br' },
+  ] },
+  movies: { title: 'Filmes / Séries', items: [
+    { name: 'Netflix', url: 'https://www.netflix.com/' },
+    { name: 'Prime Video', url: 'https://www.primevideo.com/' },
+    { name: 'Globoplay', url: 'https://globoplay.globo.com/' },
+  ] },
+  games: { title: 'Jogos', items: [
+    { name: 'Lichess — Xadrez', url: 'https://lichess.org/' },
+    { name: 'Termo', url: 'https://term.ooo/' },
+    { name: '2048', url: 'https://play2048.co/' },
+  ] },
+});
+
+function validateShortcut({ name, url } = {}) {
+  if (typeof name !== 'string' || !name.trim() || name.trim().length > 80) throw Error('Digite um nome de até 80 caracteres.');
+  let parsed;
+  try { parsed = new URL(url); } catch { throw Error('Digite um endereço completo, começando com https:// ou http://.'); }
+  if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password || parsed.href.length > 2048) {
+    throw Error('Use um endereço http:// ou https:// sem usuário ou senha.');
+  }
+  return { name: name.trim(), url: parsed.href };
+}
+
+function createShortcutsRepository({ storage, onStorageError = () => {} } = {}) {
+  const report = () => { try { onStorageError(); } catch { /* Mantém a navegação utilizável. */ } };
+  if (storage === undefined) {
+    try { storage = globalThis.localStorage; } catch { report(); }
+  }
+  const data = Object.fromEntries(Object.entries(CATEGORIES).map(([key, category]) => [key, category.items.map(item => ({ ...item }))]));
+  let saved;
+  try { saved = JSON.parse(storage?.getItem(SHORTCUTS_KEY) ?? 'null'); } catch { report(); }
+  for (const key of Object.keys(data)) {
+    data[key] = data[key].map((fallback, index) => {
+      if (!saved?.[key]?.[index]) return fallback;
+      try { return validateShortcut(saved[key][index]); } catch { return fallback; }
+    });
+  }
+  return {
+    get(category) { return data[category].map(item => ({ ...item })); },
+    update(category, index, value) {
+      if (!data[category] || !Number.isInteger(index) || index < 0 || index >= data[category].length) throw Error('Atalho não encontrado.');
+      data[category][index] = validateShortcut(value);
+      try {
+        if (!storage) throw Error('Storage unavailable');
+        storage.setItem(SHORTCUTS_KEY, JSON.stringify(data));
+        return { persisted: true };
+      } catch { report(); return { persisted: false }; }
+    },
+  };
+}
+
+/* FIM shortcuts.js */
+
+/* INICIO app.js */
+const home = document.querySelector('#home');
+const shortcutsDialog = document.querySelector('#shortcuts-dialog');
+const helpDialog = document.querySelector('#help-dialog');
+const content = document.querySelector('#shortcuts-content');
+const title = document.querySelector('#shortcuts-title');
+const back = document.querySelector('#shortcuts-back');
+const notice = document.querySelector('#notice');
+const audioStatus = document.querySelector('#help-audio-status');
+const sound = createHelpAlert();
+let noticeTimer;
+let activeButtons = [];
+let category;
+let view = 'category';
+let homeReturnFocus;
+let helpReturnFocus;
+let helpSoundRequest = 0;
+
+// Mantém o percurso de Tab dentro da superfície modal, inclusive nas bordas.
+document.addEventListener('keydown', event => {
+  const dialog = helpDialog.open ? helpDialog : shortcutsDialog.open ? shortcutsDialog : null;
+  if (!dialog || event.key !== 'Tab') return;
+  const targets = [...dialog.querySelectorAll('button:not(:disabled), input:not(:disabled)')]
+    .filter(node => node.getClientRects().length && !node.closest('[inert], [hidden]'));
+  if (!targets.length) return;
+  const first = targets[0];
+  const last = targets[targets.length - 1];
+  const active = document.activeElement;
+  if (!targets.includes(active) || (event.shiftKey ? active === first : active === last)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  }
+}, true);
+
+// O controlador original captura cliques/teclas para switch. Campos de texto
+// precisam receber edição nativa, sem converter espaços em seleção por scan.
+// Estes ouvintes são instalados antes do controlador, sem modificar seu código.
+function protectTextEditing(event) {
+  if (!event.target.closest?.('input, textarea, label')) return;
+  if (event.type === 'keydown' && event.key === 'Enter') event.preventDefault();
+  event.stopImmediatePropagation();
+}
+document.addEventListener('click', protectTextEditing, true);
+document.addEventListener('keydown', protectTextEditing, true);
+const controller = new AccessibilityController();
+
+function notify(message) {
+  clearTimeout(noticeTimer);
+  notice.textContent = message;
+  noticeTimer = setTimeout(() => { notice.textContent = ''; }, 6000);
+}
+const shortcuts = createShortcutsRepository({
+  onStorageError: () => notify('O armazenamento local está indisponível. Os atalhos continuam disponíveis nesta sessão.'),
+});
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function actionButton(label, action, index, className = '') {
+  const button = element('button', className, label);
+  button.dataset.action = action;
+  if (index !== undefined) button.dataset.index = index;
+  return button;
+}
+function bindActiveSurface() {
+  for (const button of activeButtons) button.destroy();
+  activeButtons = [];
+  home.inert = shortcutsDialog.open || helpDialog.open;
+  shortcutsDialog.inert = helpDialog.open;
+  document.documentElement.classList.toggle('modal-open', shortcutsDialog.open || helpDialog.open);
+  const surface = helpDialog.open ? helpDialog : shortcutsDialog.open ? shortcutsDialog : home;
+  for (const button of surface.querySelectorAll('button[data-action]')) {
+    activeButtons.push(new AccessibleButton(button, {
+      controller,
+      onActivate: () => handleAction(button),
+    }));
+  }
+  controller.reset();
+}
+function setView(heading, description, nextView) {
+  view = nextView;
+  title.textContent = heading;
+  content.replaceChildren(element('p', 'sheet-intro', description));
+  back.textContent = nextView === 'category' ? 'Voltar para o início' : 'Cancelar / Voltar aos atalhos';
+}
+function completeView(message = '') {
+  const status = element('p', 'local-status', message);
+  status.setAttribute('role', 'status');
+  content.append(status);
+  bindActiveSurface();
+  title.focus();
+}
+function renderCategory(message = '') {
+  setView(CATEGORIES[category].title, 'Escolha um atalho. O site abre nesta aba; use Voltar no navegador para retornar.', 'category');
+  const list = element('div', 'shortcut-list');
+  shortcuts.get(category).forEach((item, index) => {
+    const button = actionButton('', 'open-shortcut', index, 'shortcut-button');
+    button.append(element('span', 'shortcut-name', item.name), element('span', 'shortcut-host', new URL(item.url).hostname));
+    list.append(button);
+  });
+  content.append(list, actionButton('Editar atalhos', 'edit-list', undefined, 'edit-shortcuts'));
+  completeView(message);
+}
+function openCategory(key, opener) {
+  category = key;
+  homeReturnFocus = opener;
+  shortcutsDialog.showModal();
+  renderCategory();
+}
+function closeShortcuts() {
+  stopSpeech();
+  shortcutsDialog.close();
+  bindActiveSurface();
+  homeReturnFocus?.focus();
+}
+function renderEditList() {
+  setView('Editar atalhos', 'Escolha qual atalho você quer personalizar.', 'edit-list');
+  const list = element('div', 'shortcut-list');
+  shortcuts.get(category).forEach((item, index) => list.append(actionButton(`Editar ${item.name}`, 'edit-item', index, 'shortcut-button')));
+  content.append(list);
+  completeView();
+}
+function renderEditor(index) {
+  const item = shortcuts.get(category)[index];
+  setView('Personalizar atalho', 'Altere o nome e o endereço. Para preencher os campos, use teclado ou a ajuda de um acompanhante.', 'editor');
+  const form = element('form', 'editor');
+  form.noValidate = true;
+  form.addEventListener('submit', event => event.preventDefault());
+  for (const [name, label, value] of [['name', 'Nome do atalho', item.name], ['url', 'Endereço do site', item.url]]) {
+    const wrapper = element('label', '', label);
+    const input = element('input');
+    input.name = name;
+    input.id = `shortcut-${name}`;
+    input.type = name === 'url' ? 'url' : 'text';
+    input.value = value;
+    input.required = true;
+    input.maxLength = name === 'url' ? 2048 : 80;
+    input.autocomplete = 'off';
+    input.spellcheck = false;
+    input.setAttribute('aria-describedby', 'editor-error');
+    wrapper.append(input);
+    form.append(wrapper);
+  }
+  const error = element('p', 'form-error');
+  error.id = 'editor-error';
+  error.setAttribute('role', 'alert');
+  form.append(error, actionButton('Salvar atalho', 'save-shortcut', index));
+  content.append(form);
+  completeView();
+}
+function saveShortcut(index) {
+  const name = content.querySelector('[name="name"]');
+  const url = content.querySelector('[name="url"]');
+  try {
+    const { persisted } = shortcuts.update(category, index, { name: name.value, url: url.value });
+    renderCategory(persisted ? 'Atalho salvo neste navegador.' : 'Atalho alterado apenas nesta sessão. O navegador não permitiu salvar.');
+  } catch (error) {
+    content.querySelector('#editor-error').textContent = error.message;
+  }
+}
+
+async function playHelpSound() {
+  const request = ++helpSoundRequest;
+  audioStatus.textContent = 'Preparando aviso sonoro…';
+  const played = await sound.play();
+  if (!helpDialog.open || request !== helpSoundRequest) return;
+  audioStatus.textContent = played
+    ? 'Aviso sonoro emitido. Confira o volume do dispositivo.'
+    : 'Som indisponível ou bloqueado. O alerta visual continua ativo.';
+}
+function openHelp(opener) {
+  stopSpeech();
+  if (!helpDialog.open) {
+    helpReturnFocus = opener;
+    helpDialog.showModal();
+    bindActiveSurface();
+    document.querySelector('#help-close').focus();
+  }
+  void playHelpSound();
+}
+function closeHelp() {
+  helpSoundRequest++;
+  sound.stop();
+  helpDialog.close();
+  bindActiveSurface();
+  helpReturnFocus?.focus();
+}
+
+// Fala de teste sem anexos: usa somente uma voz local em português.
+const TEST_PHRASES = Object.freeze(['Sim.', 'Não.', 'Preciso de água.', 'Preciso mudar de posição.']);
+let speechSequence = 0;
+let currentUtterance;
+function stopSpeech() {
+  speechSequence++;
+  try { window.speechSynthesis?.cancel(); } catch { /* O texto permanece disponível. */ }
+  currentUtterance = undefined;
+}
+function openPhrases(opener) {
+  homeReturnFocus = opener;
+  shortcutsDialog.showModal();
+  setView('Falar / Frases', 'Escolha uma frase para falar com a voz em português instalada neste dispositivo. Não é necessário anexar áudio.', 'phrases');
+  back.textContent = 'Voltar para o início';
+  const list = element('div', 'shortcut-list');
+  TEST_PHRASES.forEach((phrase, index) => list.append(actionButton(phrase, 'speak-phrase', index, 'shortcut-button')));
+  content.append(list);
+  completeView();
+}
+async function speakPhrase(index) {
+  const phrase = TEST_PHRASES[index];
+  const status = content.querySelector('.local-status');
+  if (!phrase || !status) return;
+  stopSpeech();
+  const request = speechSequence;
+  const synth = window.speechSynthesis;
+  status.textContent = phrase;
+  if (!synth || typeof window.SpeechSynthesisUtterance !== 'function') {
+    status.textContent = 'Voz indisponível neste navegador. Frase: ' + phrase;
+    return;
+  }
+  try {
+    let voices = synth.getVoices();
+    if (!voices.length) {
+      status.textContent = 'Carregando voz local… Frase: ' + phrase;
+      await new Promise(resolve => {
+        let timeout;
+        const finish = () => {
+          clearTimeout(timeout);
+          synth.removeEventListener('voiceschanged', changed);
+          resolve();
+        };
+        const changed = () => { if (synth.getVoices().length) finish(); };
+        synth.addEventListener('voiceschanged', changed);
+        timeout = setTimeout(finish, 1200);
+        changed();
+      });
+      voices = synth.getVoices();
+    }
+    if (request !== speechSequence || !shortcutsDialog.open || view !== 'phrases') return;
+    const voice = voices.find(item => item.localService && /^pt(?:-br)?$/i.test(item.lang.replace(/_/g, '-')));
+    if (!voice) {
+      status.textContent = 'Voz offline pt-BR não disponível neste dispositivo. Instale uma voz de português do Brasil no sistema para ouvir. Frase: ' + phrase;
+      return;
+    }
+    currentUtterance = new window.SpeechSynthesisUtterance(phrase);
+    currentUtterance.lang = 'pt-BR';
+    currentUtterance.voice = voice;
+    currentUtterance.rate = 1;
+    currentUtterance.onstart = () => { if (request === speechSequence) status.textContent = 'Reproduzindo… ' + phrase; };
+    currentUtterance.onend = () => {
+      if (request === speechSequence) { status.textContent = 'Frase falada: ' + phrase; currentUtterance = undefined; }
+    };
+    currentUtterance.onerror = () => {
+      if (request === speechSequence) { status.textContent = 'Não foi possível reproduzir a voz. Frase: ' + phrase; currentUtterance = undefined; }
+    };
+    status.textContent = 'Preparando fala… ' + phrase;
+    synth.speak(currentUtterance);
+  } catch {
+    if (request === speechSequence) status.textContent = 'Voz indisponível. Frase: ' + phrase;
+  }
+}
+
+function handleAction(button) {
+  const index = Number(button.dataset.index);
+  switch (button.dataset.action) {
+    case 'category': openCategory(button.dataset.category, button); break;
+    case 'help': openHelp(button); break;
+    case 'close-help': closeHelp(); break;
+    case 'back': ['category', 'phrases'].includes(view) ? closeShortcuts() : renderCategory(); break;
+    case 'edit-list': renderEditList(); break;
+    case 'edit-item': renderEditor(index); break;
+    case 'save-shortcut': saveShortcut(index); break;
+    case 'open-shortcut': window.location.assign(shortcuts.get(category)[index].url); break;
+    case 'phrases': openPhrases(button); break;
+    case 'speak-phrase': void speakPhrase(index); break;
+    case 'settings': notify('Em construção — Etapa 4: Ajustes.'); break;
+  }
+}
+shortcutsDialog.addEventListener('cancel', event => { event.preventDefault(); closeShortcuts(); });
+helpDialog.addEventListener('cancel', event => { event.preventDefault(); closeHelp(); });
+
+function updateClock() {
+  const now = new Date();
+  const clock = document.querySelector('#clock');
+  clock.textContent = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  clock.dateTime = now.toISOString();
+  document.querySelector('#date').textContent = now.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
+}
+function updateMode() {
+  document.querySelector('#control-mode').textContent = {
+    touch: 'Toque direto', dwell: 'Pausa / Dwell', scan: 'Varredura / Switch', voice: 'Voz simulada',
+  }[accessibilityStore.getState().mode];
+}
+async function initializeBattery() {
+  if (typeof navigator.getBattery !== 'function') return;
+  try {
+    const battery = await navigator.getBattery();
+    const update = () => {
+      document.querySelector('#battery-level').textContent = `${Math.round(battery.level * 100)}%`;
+      document.querySelector('#battery-source').textContent = battery.charging ? 'Carregando' : 'Bateria do dispositivo';
+    };
+    battery.addEventListener('levelchange', update);
+    battery.addEventListener('chargingchange', update);
+    update();
+  } catch { /* Mantém a bateria de exemplo explicitamente identificada. */ }
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+updateMode();
+accessibilityStore.subscribe(updateMode);
+void initializeBattery();
+bindActiveSurface();
+document.documentElement.dataset.ready = 'true';
+// A volta pelo histórico restaura uma superfície ativa sem mudar o modo salvo.
+window.addEventListener('pageshow', () => { controller.setPaused(document.hidden); });
+window.addEventListener('pagehide', () => { stopSpeech(); sound.stop(); controller.setPaused(true); });
+
+/* FIM app.js */
+})();
+</script>
+</body>
+</html>
