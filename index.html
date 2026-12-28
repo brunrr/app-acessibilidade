@@ -165,6 +165,22 @@ dialog::backdrop { background: rgb(3 7 14 / 86%); }
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
 
+/* Extensão autocontida */
+:root{--topbar-height:224px;}
+.topbar{height:var(--topbar-height);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 24px;align-content:center;}
+.topbar .device-status{grid-column:1;}.topbar>.control-status{grid-column:2;text-align:right;}
+.topbar-actions{display:grid;grid-template-columns:minmax(0,2fr) minmax(112px,1fr);gap:var(--space);width:100%;}.topbar>.topbar-actions{grid-column:1/-1;}.topbar-actions>button{width:100%;min-width:0!important;}
+.control-status{color:var(--accent);font-size:.7rem;}.rescue-button{background:#19392F;border-color:var(--accent);font-size:1rem;padding:16px;}.rescue-button:hover{background:#245143;}
+.page-heading>.mode-label{display:none;}.bottom-actions{grid-template-columns:repeat(3,minmax(0,1fr));}.hub-card.accessible-button{min-height:clamp(112px,calc((100dvh - 620px)/2),180px);}
+.sheet-header{display:flex;flex-direction:column;align-items:stretch;gap:16px;}.dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;}.dialog-heading h2{min-width:0;}.sheet-content{flex:1;min-height:0;}
+.phrase-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space);}.phrase-card.accessible-button{min-height:112px;min-width:0;padding:20px 12px;}.is-playing{background:#245143!important;border-color:var(--accent)!important;box-shadow:inset 0 0 0 3px var(--accent);}
+.pagination,.mode-grid,.contact-actions,.emergency-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space);}.pagination{margin-top:16px;}.pagination button{min-width:0;padding:16px 8px;}.page-count{margin-top:20px;text-align:center;color:var(--text-secondary);}
+.accessible-button:disabled{color:var(--text-secondary);cursor:default;}.accessible-button[aria-pressed=true]{border-color:var(--accent);background:#19392F;}
+.timing-controls,.contact-list{display:grid;gap:24px;margin-top:24px;}.timing-controls h3,.contact-card h3{margin:0;}.timing-group{display:grid;gap:12px;}.timing-row{display:grid;grid-template-columns:minmax(96px,1fr) minmax(72px,1fr) minmax(96px,1fr);gap:16px;align-items:center;}.timing-value{text-align:center;font-size:1.2rem;color:var(--accent);}
+.contact-card{border:2px solid var(--border);border-radius:16px;padding:20px;background:var(--surface);}.contact-phone{margin:12px 0 20px;color:var(--text-secondary);overflow-wrap:anywhere;}.contact-actions>button{min-width:0;padding:16px 8px;}.contact-card>.edit-shortcuts{margin-top:16px;}
+.audio-field{display:grid;gap:16px;margin-bottom:24px;}.audio-field input{min-height:96px;padding:16px;max-width:100%;border:2px solid var(--border);}.sheet-content>button{margin-top:16px;width:100%;}.emergency-actions{padding:16px;}.emergency-actions>button{padding:16px;min-width:0;}
+@media(max-width:600px){:root{--topbar-height:224px;}.topbar{gap:12px;padding:16px;}.topbar .device-status{gap:12px;}.topbar>.control-status{max-width:130px;}.bottom-actions{gap:16px;}.bottom-actions .accessible-button{padding:12px 6px;}.hub-card.accessible-button{min-height:128px;}.phrase-card.accessible-button{min-height:96px;}.dialog-heading{align-items:flex-start;}.dialog-heading .control-status{max-width:110px;text-align:right;}.contact-card{padding:16px;}.emergency-content{gap:16px;padding:20px 16px;}.emergency-content>p{font-size:1rem;}}
+@media(max-height:800px){.home-main .eyebrow{display:none;}}
 </style>
 </head>
 <body>
@@ -174,7 +190,8 @@ dialog::backdrop { background: rgb(3 7 14 / 86%); }
         <div class="clock"><time id="clock" aria-label="Horário atual"></time><span id="date">Hoje</span></div>
         <div class="battery"><span id="battery-level">80%</span><span id="battery-source">Bateria simulada</span></div>
       </div>
-      <button class="help-button" data-action="help">AJUDA</button>
+      <p data-control-status class="control-status" role="status">Modo: Toque Direto</p>
+      <div class="topbar-actions"><button class="accessible-button rescue-button" data-rescue type="button">Resetar para Toque Direto</button><button class="help-button" data-action="help">AJUDA</button></div>
     </header>
 
     <main class="home-main" id="main">
@@ -194,19 +211,20 @@ dialog::backdrop { background: rgb(3 7 14 / 86%); }
     <footer class="bottom-bar" aria-label="Comunicação e controle">
       <div class="bottom-actions">
         <button data-action="phrases">Falar / Frases</button>
+        <button data-action="contacts">Ligar / Contatos</button>
         <button data-action="settings">Ajustes</button>
       </div>
     </footer>
   </div>
 
   <dialog id="shortcuts-dialog" class="sheet" aria-labelledby="shortcuts-title">
-    <header class="sheet-header"><h2 id="shortcuts-title" tabindex="-1">Atalhos</h2><button class="help-button" data-action="help">AJUDA</button></header>
+    <header class="sheet-header"><div class="dialog-heading"><h2 id="shortcuts-title" tabindex="-1">Atalhos</h2><p data-control-status class="control-status" role="status">Modo: Toque Direto</p></div><div class="topbar-actions"><button class="accessible-button rescue-button" data-rescue type="button">Resetar para Toque Direto</button><button class="help-button" data-action="help">AJUDA</button></div></header>
     <div id="shortcuts-content" class="sheet-content"></div>
-    <footer class="sheet-footer"><button id="shortcuts-back" data-action="back">Voltar para o início</button></footer>
+    <footer class="sheet-footer"><button id="shortcuts-back" data-action="back">Voltar para o Hub</button></footer>
   </dialog>
 
   <dialog id="help-dialog" class="emergency" role="alertdialog" aria-modal="true" aria-labelledby="help-title" aria-describedby="help-description">
-    <header class="sheet-header"><span class="emergency-label">ALERTA LOCAL</span><button class="help-button" data-action="help">AJUDA</button></header>
+    <header class="sheet-header"><div class="dialog-heading"><span class="emergency-label">ALERTA LOCAL</span><p data-control-status class="control-status" role="status">Modo: Toque Direto</p></div><div class="topbar-actions"><button class="accessible-button rescue-button" data-rescue type="button">Resetar para Toque Direto</button><button class="help-button" data-action="help">AJUDA</button></div></header>
     <div class="emergency-content">
       <p class="eyebrow">ATENÇÃO</p>
       <h2 id="help-title">Preciso de ajuda</h2>
@@ -214,7 +232,7 @@ dialog::backdrop { background: rgb(3 7 14 / 86%); }
       <p id="help-audio-status" role="status">Preparando aviso sonoro…</p>
       <p class="emergency-note">Este alerta toca apenas neste dispositivo.</p>
     </div>
-    <footer class="sheet-footer"><button id="help-close" data-action="close-help" autofocus>Fechar / Cancelar alerta</button></footer>
+    <footer class="sheet-footer emergency-actions"><button id="help-close" data-action="close-help" autofocus>Fechar / Cancelar alerta</button><button data-action="hub">Voltar para o Hub</button></footer>
   </dialog>
 
   <p id="notice" class="notice" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -565,6 +583,192 @@ function createShortcutsRepository({ storage, onStorageError = () => {} } = {}) 
 
 /* FIM shortcuts.js */
 
+
+/* INICIO extension.js */
+const RETURN_GUIDANCE='Para voltar ao Hub, use o botão Voltar ou Apps Recentes do celular.';
+const CONTACTS_KEY='ela.contacts.v1',AUDIO_KEY='ela.phraseAudio.v1';
+const PHRASE_PAGES=[
+[{id:'water',label:'Água',text:'Quero beber água, por favor.'},{id:'position',label:'Posição',text:'Preciso mudar de posição, por favor.'},{id:'temperature',label:'Frio / Calor',choices:['cold','hot']},{id:'quiet',label:'Silêncio',text:'Preciso de silêncio, por favor.'},{id:'music',label:'Música',text:'Quero ouvir música, por favor.'},{id:'answer',label:'Sim / Não',choices:['yes','no']}],
+[{id:'yes',label:'Sim',text:'Sim.'},{id:'no',label:'Não',text:'Não.'},{id:'bathroom',label:'Banheiro',text:'Preciso ir ao banheiro, por favor.'},{id:'pain',label:'Dor',text:'Estou com dor. Preciso de ajuda.'},{id:'company',label:'Companhia',text:'Quero companhia, por favor.'},{id:'rest',label:'Descansar',text:'Quero descansar um pouco.'}]];
+const PHRASES=Object.fromEntries(PHRASE_PAGES.flat().map(item=>[item.id,item]));
+PHRASES.cold={id:'cold',label:'Estou com frio',text:'Estou com frio, por favor me cubra.'};
+PHRASES.hot={id:'hot',label:'Estou com calor',text:'Estou com calor, por favor me refresque.'};
+let phrasePage=0,editingContact=0,speechSequence=0,currentUtterance,currentAudio,feedbackTimer,playingButton;
+function readLocal(key,fallback){try{return JSON.parse(localStorage.getItem(key)??'null')??fallback;}catch{return fallback;}}
+function saveLocal(key,data){try{localStorage.setItem(key,JSON.stringify(data));return true;}catch{return false;}}
+function normalizeContact(value){
+ const name=typeof value?.name==='string'?value.name.trim():'';
+ if(!name||name.length>80)throw Error('Digite um nome de até 80 caracteres.');
+ let digits=String(value.phone??'').replace(/\D/g,'');
+ if(digits.length===10||digits.length===11)digits='55'+digits;
+ if(digits&&!/^55[1-9]\d{9,10}$/.test(digits))throw Error('Use +55, DDD e telefone brasileiro.');
+ return{name,phone:digits?'+'+digits:''};
+}
+const contactData=readLocal(CONTACTS_KEY,[]);
+const contacts=Array.from({length:4},(_,index)=>{try{return normalizeContact(contactData?.[index]);}catch{return{name:'Contato '+(index+1),phone:''};}});
+const audioData=readLocal(AUDIO_KEY,{});
+const audioBank=audioData&&typeof audioData==='object'&&!Array.isArray(audioData)?audioData:{};
+function validAudio(value){return typeof value==='string'&&/^data:audio\/[a-z0-9.+-]+;base64,[a-z0-9+/=\r\n]+$/i.test(value)&&value.length<=2800000;}
+function localStatus(message){const status=content.querySelector('.local-status');if(shortcutsDialog.open&&status)status.textContent=message;else notify(message);}
+function showInternal(opener){homeReturnFocus=opener;if(!shortcutsDialog.open)shortcutsDialog.showModal();}
+function stopSpeech(){
+ speechSequence++;clearTimeout(feedbackTimer);
+ if(playingButton){playingButton.classList.remove('is-playing');playingButton.removeAttribute('aria-busy');}
+ playingButton=undefined;
+ try{window.speechSynthesis?.cancel();}catch{}
+ try{currentAudio?.pause();if(currentAudio)currentAudio.currentTime=0;}catch{}
+ currentUtterance=currentAudio=undefined;
+}
+function goHome(){
+ helpSoundRequest++;sound.stop();stopSpeech();
+ if(helpDialog.open)helpDialog.close();if(shortcutsDialog.open)shortcutsDialog.close();
+ bindActiveSurface();home.querySelector('[data-action="phrases"]').focus();
+}
+function resetToTouch(){
+ controller.setPaused(true);accessibilityStore.setSettings({mode:'touch'});
+ helpSoundRequest++;sound.stop();stopSpeech();audioStatus.textContent='';
+ clearTimeout(noticeTimer);notice.textContent='';
+ if(helpDialog.open)helpDialog.close();if(shortcutsDialog.open)shortcutsDialog.close();
+ controller.blockedUntil=0;bindActiveSurface();controller.setPaused(Boolean(document.hidden));updateMode();
+ home.querySelector('[data-rescue]').focus();notify('Modo: Toque Direto. Varredura, permanência e alertas cancelados.');
+}
+// Resgate direto: captura antes do scan e ignora o bloqueio pós-clique.
+function interceptRescue(event){
+ if(!event.target.closest?.('[data-rescue]'))return;
+ if(event.type==='keydown'&&![' ','Enter'].includes(event.key))return;
+ event.preventDefault();event.stopImmediatePropagation();if(!event.repeat)resetToTouch();
+}
+document.addEventListener('click',interceptRescue,true);
+document.addEventListener('keydown',interceptRescue,true);
+// O link transitório não deve produzir uma segunda seleção por switch.
+document.addEventListener('click',event=>{if(event.target.closest?.('a[data-outbound]'))event.stopImmediatePropagation();},true);
+function openExternal(url){
+ const destination=new URL(url);if(!['http:','https:','tel:'].includes(destination.protocol))return;
+ localStatus(RETURN_GUIDANCE);
+ const link=element('a');link.href=destination.href;link.target=destination.protocol==='tel:'?'_self':'_blank';
+ link.rel='noopener noreferrer';link.dataset.outbound='true';link.hidden=true;
+ document.body.append(link);link.click();setTimeout(()=>link.remove(),0);
+}
+function openPhrases(opener){showInternal(opener);phrasePage=0;renderPhrases();}
+function renderPhrases(){
+ setView('Falar / Frases','Escolha uma frase. Frio / Calor e Sim / Não abrem duas opções.','phrases');
+ const grid=element('div','phrase-grid');grid.setAttribute('role','group');grid.setAttribute('aria-label','Prancha de comunicação');
+ PHRASE_PAGES[phrasePage].forEach(phrase=>{const button=actionButton(phrase.label,'phrase',undefined,'phrase-card');button.dataset.phrase=phrase.id;grid.append(button);});
+ const pagination=element('div','pagination'),previous=actionButton('Página Anterior','phrase-page',-1),next=actionButton('Próxima Página','phrase-page',1);
+ previous.disabled=phrasePage===0;next.disabled=phrasePage===PHRASE_PAGES.length-1;pagination.append(previous,next);
+ content.append(grid,element('p','page-count','Página '+(phrasePage+1)+' de '+PHRASE_PAGES.length),pagination);completeView();
+}
+function renderChoices(id){
+ const phrase=PHRASES[id];setView(phrase.label,'Escolha o que você quer dizer.','phrase-choices');
+ const list=element('div','shortcut-list');
+ phrase.choices.forEach(key=>{const button=actionButton(PHRASES[key].label,'speak-phrase',undefined,'phrase-card');button.dataset.phrase=key;list.append(button);});
+ content.append(list,actionButton('Voltar às frases','phrases-return',undefined,'edit-shortcuts'));completeView();
+}
+async function speakPhrase(id,button){
+ const phrase=PHRASES[id];if(!phrase?.text)return;stopSpeech();const request=speechSequence;
+ playingButton=button;button.classList.add('is-playing');button.setAttribute('aria-busy','true');localStatus('Reproduzindo... '+phrase.text);
+ feedbackTimer=setTimeout(()=>{if(request!==speechSequence)return;button.classList.remove('is-playing');button.removeAttribute('aria-busy');playingButton=undefined;
+ const status=content.querySelector('.local-status');if(status?.textContent.startsWith('Reproduzindo...'))status.textContent='Frase selecionada: '+phrase.text;},2000);
+ const attached=audioBank[id];
+ if(validAudio(attached)){
+  let fallbackStarted=false;const fallback=()=>{if(!fallbackStarted&&request===speechSequence){fallbackStarted=true;void speakTTS(phrase.text,request);}};
+  try{currentAudio=new Audio(attached);currentAudio.onerror=fallback;await currentAudio.play();return;}catch{fallback();return;}
+ }
+ await speakTTS(phrase.text,request);
+}
+async function speakTTS(text,request){
+ const synth=window.speechSynthesis;
+ if(!synth||typeof window.SpeechSynthesisUtterance!=='function'){localStatus('Voz indisponível neste navegador. Frase: '+text);return;}
+ try{
+  let voices=synth.getVoices();
+  if(!voices.length){await new Promise(resolve=>{let timeout;const finish=()=>{clearTimeout(timeout);synth.removeEventListener('voiceschanged',changed);resolve();};
+   const changed=()=>{if(synth.getVoices().length)finish();};synth.addEventListener('voiceschanged',changed);timeout=setTimeout(finish,1200);changed();});voices=synth.getVoices();}
+  if(request!==speechSequence||!shortcutsDialog.open||helpDialog.open)return;
+  const voice=voices.find(item=>item.localService&&/^pt(?:-br)?$/i.test(item.lang.replace(/_/g,'-')));
+  if(!voice){localStatus('Voz offline pt-BR indisponível neste dispositivo. A frase continua visível: '+text);return;}
+  currentUtterance=new window.SpeechSynthesisUtterance(text);currentUtterance.lang='pt-BR';currentUtterance.voice=voice;currentUtterance.rate=1;
+  currentUtterance.onerror=()=>{if(request===speechSequence)localStatus('Não foi possível reproduzir a voz. Frase: '+text);};synth.speak(currentUtterance);
+ }catch{if(request===speechSequence)localStatus('Voz indisponível. Frase: '+text);}
+}
+function renderSettings(){
+ setView('Ajustes de controle','O botão de resgate no topo sempre retorna ao toque direto.','settings');
+ const grid=element('div','mode-grid');
+ [['touch','Toque Direto'],['dwell','Pausa / Dwell'],['scan','Varredura / Switch'],['voice','Voz simulada']].forEach(([mode,label])=>{const button=actionButton(label,'mode');button.dataset.mode=mode;grid.append(button);});
+ content.append(grid);
+ const timing=element('section','timing-controls');timing.append(element('h3','','Tempos de controle'));
+ [['dwellMs','Tempo de permanência'],['scanMs','Tempo de varredura'],['debounceMs','Bloqueio após acionamento']].forEach(([key,label])=>{
+  const group=element('div','timing-group'),row=element('div','timing-row'),value=element('output','timing-value');value.dataset.settingValue=key;
+  const minus=actionButton('−','time',-1),plus=actionButton('+','time',1);minus.dataset.setting=plus.dataset.setting=key;
+  minus.setAttribute('aria-label','Diminuir '+label.toLowerCase());plus.setAttribute('aria-label','Aumentar '+label.toLowerCase());
+  row.append(minus,value,plus);group.append(element('p','',label),row);timing.append(group);
+ });
+ content.append(timing,actionButton('Gerenciar áudios das frases','audio-list',undefined,'edit-shortcuts'));completeView();
+}
+function changeTime(key,step){
+ if(!['dwellMs','scanMs','debounceMs'].includes(key))return;
+ const options=key==='debounceMs'?DEBOUNCE_OPTIONS:TIME_OPTIONS,index=options.indexOf(accessibilityStore.getState()[key]);
+ accessibilityStore.setSettings({[key]:options[Math.max(0,Math.min(options.length-1,index+step))]});
+}
+function renderAudioList(){
+ setView('Áudios das frases','Áudio gravado é opcional. Sem anexo, a frase usa a voz local pt-BR do dispositivo.','audio-list');
+ const list=element('div','shortcut-list');
+ Object.values(PHRASES).filter(item=>item.text).forEach(phrase=>{const button=actionButton(phrase.label+(validAudio(audioBank[phrase.id])?' — com áudio':' — voz do dispositivo'),'audio-editor',undefined,'shortcut-button');button.dataset.phrase=phrase.id;list.append(button);});
+ content.append(list,actionButton('Voltar aos ajustes','settings-return',undefined,'edit-shortcuts'));completeView();
+}
+function renderAudioEditor(id){
+ setView('Áudio: '+PHRASES[id].label,'Anexe um arquivo de até 2 MB. Ele fica salvo apenas neste navegador.','audio-editor');
+ const label=element('label','audio-field','Arquivo de áudio local (opcional)'),input=element('input');input.type='file';input.name='audio';input.accept='audio/*';label.append(input);
+ const save=actionButton('Salvar áudio','save-audio'),remove=actionButton('Remover áudio / Usar voz do dispositivo','remove-audio');save.dataset.phrase=remove.dataset.phrase=id;
+ content.append(label,save,remove,actionButton('Voltar aos áudios','audio-list'));completeView(validAudio(audioBank[id])?'Há um áudio local anexado.':'Sem anexo. A voz do dispositivo será usada.');
+}
+async function saveAudio(id){
+ const file=content.querySelector('input[name="audio"]')?.files?.[0];
+ if(!file||!file.type.startsWith('audio/')||file.size>2*1024*1024){localStatus('Escolha um áudio de até 2 MB.');return;}
+ const input=content.querySelector('input[name="audio"]');
+ try{
+  const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});
+  if(!input.isConnected||view!=='audio-editor'||!shortcutsDialog.open||helpDialog.open)return;if(!validAudio(data))throw Error();
+  audioBank[id]=data;localStatus(saveLocal(AUDIO_KEY,audioBank)?'Áudio salvo neste navegador.':'Áudio disponível nesta sessão; não houve espaço para salvar.');
+ }catch{localStatus('Não foi possível carregar este áudio. O fallback de voz continua disponível.');}
+}
+function renderContacts(message=''){
+ setView('Contatos e Ligações','Na versão web, o discador do celular abre para confirmar a chamada. '+RETURN_GUIDANCE,'contacts');
+ const list=element('div','contact-list');
+ contacts.forEach((contact,index)=>{
+  const card=element('section','contact-card'),row=element('div','contact-actions');
+  card.append(element('h3','',contact.name),element('p','contact-phone',contact.phone||'Adicione um telefone com DDD.'));
+  const call=actionButton('Ligar','call-contact',index),whatsapp=actionButton('WhatsApp','whatsapp-contact',index);call.disabled=whatsapp.disabled=!contact.phone;
+  call.setAttribute('aria-label','Ligar para '+contact.name);whatsapp.setAttribute('aria-label','WhatsApp de '+contact.name);
+  row.append(call,whatsapp);card.append(row,actionButton('Editar contato','edit-contact',index,'edit-shortcuts'));list.append(card);
+ });
+ content.append(list);completeView(message);
+}
+function renderContactEditor(index){
+ editingContact=index;setView('Editar contato','Use +55, DDD e telefone. Deixe o número vazio para desativar as ligações deste contato.','contact-editor');
+ const form=element('form','editor');form.addEventListener('submit',event=>event.preventDefault());
+ [['contact-name','Nome do contato',contacts[index].name,'text'],['contact-phone','Telefone com DDD',contacts[index].phone,'tel']].forEach(([name,label,value,type])=>{
+  const wrapper=element('label','',label),input=element('input');input.name=name;input.type=type;input.value=value;input.maxLength=type==='tel'?24:80;input.setAttribute('aria-describedby','contact-error');wrapper.append(input);form.append(wrapper);
+ });
+ const error=element('p','form-error');error.id='contact-error';error.setAttribute('role','alert');
+ form.append(error,actionButton('Salvar contato','save-contact'),actionButton('Cancelar alterações','contacts-return'));content.append(form);completeView();
+}
+function saveContact(){
+ try{
+  const contact=normalizeContact({name:content.querySelector('[name="contact-name"]').value,phone:content.querySelector('[name="contact-phone"]').value});contacts[editingContact]=contact;
+  renderContacts(saveLocal(CONTACTS_KEY,contacts)?'Contato salvo neste navegador.':'Contato alterado apenas nesta sessão.');
+ }catch(error){content.querySelector('#contact-error').textContent=error.message;}
+}
+function refreshControlStatus(){
+ const settings=accessibilityStore.getState(),names={touch:'Toque Direto',dwell:'Dwell',scan:'Varredura',voice:'Voz simulada'};
+ const status='Modo: '+names[settings.mode]+(['dwell','scan'].includes(settings.mode)?' — '+(controller.paused?'pausado':'ativo'):'');
+ document.querySelector('#control-mode').textContent=status;
+ for(const node of document.querySelectorAll('[data-control-status]'))node.textContent=status;
+ for(const button of content.querySelectorAll('[data-action="mode"]'))button.setAttribute('aria-pressed',String(settings.mode===button.dataset.mode));
+ for(const output of content.querySelectorAll('[data-setting-value]'))output.textContent=(settings[output.dataset.settingValue]/1000).toLocaleString('pt-BR',{minimumFractionDigits:1})+' s';
+ for(const button of content.querySelectorAll('[data-action="time"]')){const options=button.dataset.setting==='debounceMs'?DEBOUNCE_OPTIONS:TIME_OPTIONS,index=options.indexOf(settings[button.dataset.setting]);button.disabled=Number(button.dataset.index)<0?index===0:index===options.length-1;}
+}
+/* FIM extension.js */
+
 /* INICIO app.js */
 const home = document.querySelector('#home');
 const shortcutsDialog = document.querySelector('#shortcuts-dialog');
@@ -646,12 +850,14 @@ function bindActiveSurface() {
     }));
   }
   controller.reset();
+  refreshControlStatus();
 }
 function setView(heading, description, nextView) {
+  stopSpeech();
   view = nextView;
   title.textContent = heading;
   content.replaceChildren(element('p', 'sheet-intro', description));
-  back.textContent = nextView === 'category' ? 'Voltar para o início' : 'Cancelar / Voltar aos atalhos';
+  back.textContent = 'Voltar para o Hub';
 }
 function completeView(message = '') {
   const status = element('p', 'local-status', message);
@@ -661,7 +867,7 @@ function completeView(message = '') {
   title.focus();
 }
 function renderCategory(message = '') {
-  setView(CATEGORIES[category].title, 'Escolha um atalho. O site abre nesta aba; use Voltar no navegador para retornar.', 'category');
+  setView(CATEGORIES[category].title, 'Os atalhos abrem em nova aba. Para voltar ao Hub, use o botão Voltar ou Apps Recentes do celular.', 'category');
   const list = element('div', 'shortcut-list');
   shortcuts.get(category).forEach((item, index) => {
     const button = actionButton('', 'open-shortcut', index, 'shortcut-button');
@@ -714,7 +920,7 @@ function renderEditor(index) {
   const error = element('p', 'form-error');
   error.id = 'editor-error';
   error.setAttribute('role', 'alert');
-  form.append(error, actionButton('Salvar atalho', 'save-shortcut', index));
+  form.append(error, actionButton('Salvar atalho', 'save-shortcut', index),actionButton('Cancelar alterações','category-return'));
   content.append(form);
   completeView();
 }
@@ -756,93 +962,38 @@ function closeHelp() {
   helpReturnFocus?.focus();
 }
 
-// Fala de teste sem anexos: usa somente uma voz local em português.
-const TEST_PHRASES = Object.freeze(['Sim.', 'Não.', 'Preciso de água.', 'Preciso mudar de posição.']);
-let speechSequence = 0;
-let currentUtterance;
-function stopSpeech() {
-  speechSequence++;
-  try { window.speechSynthesis?.cancel(); } catch { /* O texto permanece disponível. */ }
-  currentUtterance = undefined;
-}
-function openPhrases(opener) {
-  homeReturnFocus = opener;
-  shortcutsDialog.showModal();
-  setView('Falar / Frases', 'Escolha uma frase para falar com a voz em português instalada neste dispositivo. Não é necessário anexar áudio.', 'phrases');
-  back.textContent = 'Voltar para o início';
-  const list = element('div', 'shortcut-list');
-  TEST_PHRASES.forEach((phrase, index) => list.append(actionButton(phrase, 'speak-phrase', index, 'shortcut-button')));
-  content.append(list);
-  completeView();
-}
-async function speakPhrase(index) {
-  const phrase = TEST_PHRASES[index];
-  const status = content.querySelector('.local-status');
-  if (!phrase || !status) return;
-  stopSpeech();
-  const request = speechSequence;
-  const synth = window.speechSynthesis;
-  status.textContent = phrase;
-  if (!synth || typeof window.SpeechSynthesisUtterance !== 'function') {
-    status.textContent = 'Voz indisponível neste navegador. Frase: ' + phrase;
-    return;
-  }
-  try {
-    let voices = synth.getVoices();
-    if (!voices.length) {
-      status.textContent = 'Carregando voz local… Frase: ' + phrase;
-      await new Promise(resolve => {
-        let timeout;
-        const finish = () => {
-          clearTimeout(timeout);
-          synth.removeEventListener('voiceschanged', changed);
-          resolve();
-        };
-        const changed = () => { if (synth.getVoices().length) finish(); };
-        synth.addEventListener('voiceschanged', changed);
-        timeout = setTimeout(finish, 1200);
-        changed();
-      });
-      voices = synth.getVoices();
-    }
-    if (request !== speechSequence || !shortcutsDialog.open || view !== 'phrases') return;
-    const voice = voices.find(item => item.localService && /^pt(?:-br)?$/i.test(item.lang.replace(/_/g, '-')));
-    if (!voice) {
-      status.textContent = 'Voz offline pt-BR não disponível neste dispositivo. Instale uma voz de português do Brasil no sistema para ouvir. Frase: ' + phrase;
-      return;
-    }
-    currentUtterance = new window.SpeechSynthesisUtterance(phrase);
-    currentUtterance.lang = 'pt-BR';
-    currentUtterance.voice = voice;
-    currentUtterance.rate = 1;
-    currentUtterance.onstart = () => { if (request === speechSequence) status.textContent = 'Reproduzindo… ' + phrase; };
-    currentUtterance.onend = () => {
-      if (request === speechSequence) { status.textContent = 'Frase falada: ' + phrase; currentUtterance = undefined; }
-    };
-    currentUtterance.onerror = () => {
-      if (request === speechSequence) { status.textContent = 'Não foi possível reproduzir a voz. Frase: ' + phrase; currentUtterance = undefined; }
-    };
-    status.textContent = 'Preparando fala… ' + phrase;
-    synth.speak(currentUtterance);
-  } catch {
-    if (request === speechSequence) status.textContent = 'Voz indisponível. Frase: ' + phrase;
-  }
-}
-
 function handleAction(button) {
   const index = Number(button.dataset.index);
   switch (button.dataset.action) {
     case 'category': openCategory(button.dataset.category, button); break;
     case 'help': openHelp(button); break;
     case 'close-help': closeHelp(); break;
-    case 'back': ['category', 'phrases'].includes(view) ? closeShortcuts() : renderCategory(); break;
+    case 'back': closeShortcuts(); break;
+    case 'hub': goHome(); break;
+    case 'category-return': renderCategory(); break;
     case 'edit-list': renderEditList(); break;
     case 'edit-item': renderEditor(index); break;
     case 'save-shortcut': saveShortcut(index); break;
-    case 'open-shortcut': window.location.assign(shortcuts.get(category)[index].url); break;
+    case 'open-shortcut': openExternal(shortcuts.get(category)[index].url); break;
     case 'phrases': openPhrases(button); break;
-    case 'speak-phrase': void speakPhrase(index); break;
-    case 'settings': notify('Em construção — Etapa 4: Ajustes.'); break;
+    case 'speak-phrase': void speakPhrase(button.dataset.phrase,button); break;
+    case 'phrase': PHRASES[button.dataset.phrase].choices ? renderChoices(button.dataset.phrase) : void speakPhrase(button.dataset.phrase,button); break;
+    case 'phrase-page': phrasePage=Math.max(0,Math.min(PHRASE_PAGES.length-1,phrasePage+index));renderPhrases();break;
+    case 'phrases-return':renderPhrases();break;
+    case 'settings':showInternal(button);renderSettings();break;
+    case 'settings-return':renderSettings();break;
+    case 'mode':accessibilityStore.setSettings({mode:button.dataset.mode});break;
+    case 'time':changeTime(button.dataset.setting,index);break;
+    case 'audio-list':renderAudioList();break;
+    case 'audio-editor':renderAudioEditor(button.dataset.phrase);break;
+    case 'save-audio':void saveAudio(button.dataset.phrase);break;
+    case 'remove-audio':delete audioBank[button.dataset.phrase];localStatus(saveLocal(AUDIO_KEY,audioBank)?'Áudio removido. A voz do dispositivo será usada.':'Áudio removido apenas nesta sessão.');break;
+    case 'contacts':showInternal(button);renderContacts();break;
+    case 'contacts-return':renderContacts();break;
+    case 'edit-contact':renderContactEditor(index);break;
+    case 'save-contact':saveContact();break;
+    case 'call-contact':if(contacts[index].phone)openExternal('tel:'+contacts[index].phone);break;
+    case 'whatsapp-contact':if(contacts[index].phone)openExternal('https://wa.me/'+contacts[index].phone.slice(1));break;
   }
 }
 shortcutsDialog.addEventListener('cancel', event => { event.preventDefault(); closeShortcuts(); });
@@ -855,11 +1006,7 @@ function updateClock() {
   clock.dateTime = now.toISOString();
   document.querySelector('#date').textContent = now.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
 }
-function updateMode() {
-  document.querySelector('#control-mode').textContent = {
-    touch: 'Toque direto', dwell: 'Pausa / Dwell', scan: 'Varredura / Switch', voice: 'Voz simulada',
-  }[accessibilityStore.getState().mode];
-}
+function updateMode() {refreshControlStatus();}
 async function initializeBattery() {
   if (typeof navigator.getBattery !== 'function') return;
   try {
@@ -884,6 +1031,10 @@ document.documentElement.dataset.ready = 'true';
 // A volta pelo histórico restaura uma superfície ativa sem mudar o modo salvo.
 window.addEventListener('pageshow', () => { controller.setPaused(document.hidden); });
 window.addEventListener('pagehide', () => { stopSpeech(); sound.stop(); controller.setPaused(true); });
+
+window.addEventListener('blur',updateMode);
+window.addEventListener('focus',updateMode);
+document.addEventListener('visibilitychange',updateMode);
 
 /* FIM app.js */
 })();
