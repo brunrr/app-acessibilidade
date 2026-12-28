@@ -181,6 +181,34 @@ dialog::backdrop { background: rgb(3 7 14 / 86%); }
 .audio-field{display:grid;gap:16px;margin-bottom:24px;}.audio-field input{min-height:96px;padding:16px;max-width:100%;border:2px solid var(--border);}.sheet-content>button{margin-top:16px;width:100%;}.emergency-actions{padding:16px;}.emergency-actions>button{padding:16px;min-width:0;}
 @media(max-width:600px){:root{--topbar-height:224px;}.topbar{gap:12px;padding:16px;}.topbar .device-status{gap:12px;}.topbar>.control-status{max-width:130px;}.bottom-actions{gap:16px;}.bottom-actions .accessible-button{padding:12px 6px;}.hub-card.accessible-button{min-height:128px;}.phrase-card.accessible-button{min-height:96px;}.dialog-heading{align-items:flex-start;}.dialog-heading .control-status{max-width:110px;text-align:right;}.contact-card{padding:16px;}.emergency-content{gap:16px;padding:20px 16px;}.emergency-content>p{font-size:1rem;}}
 @media(max-height:800px){.home-main .eyebrow{display:none;}}
+
+/* Dor e treino na cópia autocontida. */
+.bottom-actions{grid-template-columns:repeat(4,minmax(0,1fr));}
+.pain-confirmation{position:sticky;top:0;z-index:1;min-height:112px;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;border:2px solid var(--border);border-radius:16px;background:var(--surface);font-size:1.1rem;margin-bottom:24px;}
+.pain-confirmation.is-confirming{background:#19392F;border:3px solid var(--accent);color:var(--accent);font-weight:700;}
+.pain-navigation{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space);margin-bottom:16px;}
+.pain-navigation button{min-width:0;padding:16px 8px;}
+.training-pause{width:100%;background:#34301A;border-color:#F0D88B;font-size:1rem;}
+.training-pause:hover{background:#494224;}
+.training-active .internal-footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space);}
+.training-active .internal-footer>button{padding:16px 8px;min-width:0;}
+.training-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space);}
+.training-level-0{grid-template-columns:minmax(0,1fr);}
+.training-card.accessible-button{min-height:128px;padding:20px 12px;font-size:1.1rem;}
+.training-level-0 .training-card{min-height:176px;}
+.training-card.is-ready{background:#245143;border-color:var(--accent);box-shadow:inset 0 0 0 3px var(--accent);}
+.training-mission{font-size:1.15rem;line-height:1.35;margin:0 0 12px;}
+.training-light{font-size:.9rem;color:var(--text-secondary);min-height:32px;margin-bottom:16px;}
+.training-active #shortcuts-dialog .sheet-content{padding-top:16px;}
+.training-active .sheet-intro{margin-bottom:12px;font-size:.9rem;}
+.training-active .training-light{margin-bottom:12px;font-size:.8rem;line-height:1.4;}
+.training-light.is-success{color:var(--accent);font-weight:700;}
+.training-feedback{min-height:96px;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;border:2px solid var(--border);border-radius:16px;margin-top:24px;}
+.training-feedback.is-success{background:#19392F;border-color:var(--accent);color:var(--accent);font-weight:700;}
+.caregiver-card{margin-top:24px;padding:20px;border:2px solid var(--border);border-radius:16px;background:var(--surface);}
+.caregiver-card h3{margin:0 0 12px;font-size:1rem;}.caregiver-card ul{padding-left:24px;margin:0;font-size:.9rem;color:var(--text-secondary);}.caregiver-card li+li{margin-top:12px;}
+@media(max-width:600px){:root{--bottom-bar-height:240px;}.bottom-actions{grid-template-columns:repeat(2,minmax(0,1fr));}.training-card.accessible-button{min-height:96px;}.training-level-0 .training-card{min-height:144px;}.pain-confirmation{min-height:96px;font-size:1rem;}}
+
 </style>
 </head>
 <body>
@@ -213,14 +241,15 @@ dialog::backdrop { background: rgb(3 7 14 / 86%); }
         <button data-action="phrases">Falar / Frases</button>
         <button data-action="contacts">Ligar / Contatos</button>
         <button data-action="settings">Ajustes</button>
+        <button data-action="training-start">Modo Treino</button>
       </div>
     </footer>
   </div>
 
   <dialog id="shortcuts-dialog" class="sheet" aria-labelledby="shortcuts-title">
-    <header class="sheet-header"><div class="dialog-heading"><h2 id="shortcuts-title" tabindex="-1">Atalhos</h2><p data-control-status class="control-status" role="status">Modo: Toque Direto</p></div><div class="topbar-actions"><button class="accessible-button rescue-button" data-rescue type="button">Resetar para Toque Direto</button><button class="help-button" data-action="help">AJUDA</button></div></header>
+    <header class="sheet-header"><div class="dialog-heading"><h2 id="shortcuts-title" tabindex="-1">Atalhos</h2><p data-control-status class="control-status" role="status">Modo: Toque Direto</p></div><div class="topbar-actions"><button class="accessible-button rescue-button" data-rescue type="button">Resetar para Toque Direto</button><button class="help-button" data-action="help">AJUDA</button></div><button id="training-pause" class="training-pause accessible-button" data-action="training-pause" hidden>Pausar / Descansar</button></header>
     <div id="shortcuts-content" class="sheet-content"></div>
-    <footer class="sheet-footer"><button id="shortcuts-back" data-action="back">Voltar para o Hub</button></footer>
+    <footer class="sheet-footer internal-footer"><div id="pain-navigation" class="pain-navigation" hidden><button data-action="phrases-return">Voltar para Frases</button><button data-action="pain-other">Dor em outro lugar</button></div><button id="training-next" data-action="training-next" hidden disabled>Próximo nível</button><button id="shortcuts-back" data-action="back">Voltar para o Hub</button></footer>
   </dialog>
 
   <dialog id="help-dialog" class="emergency" role="alertdialog" aria-modal="true" aria-labelledby="help-title" aria-describedby="help-description">
@@ -612,6 +641,7 @@ function validAudio(value){return typeof value==='string'&&/^data:audio\/[a-z0-9
 function localStatus(message){const status=content.querySelector('.local-status');if(shortcutsDialog.open&&status)status.textContent=message;else notify(message);}
 function showInternal(opener){homeReturnFocus=opener;if(!shortcutsDialog.open)shortcutsDialog.showModal();}
 function stopSpeech(){
+ cancelPainNotice();
  speechSequence++;clearTimeout(feedbackTimer);
  if(playingButton){playingButton.classList.remove('is-playing');playingButton.removeAttribute('aria-busy');}
  playingButton=undefined;
@@ -620,11 +650,13 @@ function stopSpeech(){
  currentUtterance=currentAudio=undefined;
 }
 function goHome(){
+ finishTraining();
  helpSoundRequest++;sound.stop();stopSpeech();
  if(helpDialog.open)helpDialog.close();if(shortcutsDialog.open)shortcutsDialog.close();
  bindActiveSurface();home.querySelector('[data-action="phrases"]').focus();
 }
 function resetToTouch(){
+ finishTraining();
  controller.setPaused(true);accessibilityStore.setSettings({mode:'touch'});
  helpSoundRequest++;sound.stop();stopSpeech();audioStatus.textContent='';
  clearTimeout(noticeTimer);notice.textContent='';
@@ -643,6 +675,7 @@ document.addEventListener('keydown',interceptRescue,true);
 // O link transitório não deve produzir uma segunda seleção por switch.
 document.addEventListener('click',event=>{if(event.target.closest?.('a[data-outbound]'))event.stopImmediatePropagation();},true);
 function openExternal(url){
+ if(trainingActive){localStatus('Continue no seu ritmo. No treino, nada será aberto.');return;}
  const destination=new URL(url);if(!['http:','https:','tel:'].includes(destination.protocol))return;
  localStatus(RETURN_GUIDANCE);
  const link=element('a');link.href=destination.href;link.target=destination.protocol==='tel:'?'_self':'_blank';
@@ -702,7 +735,7 @@ function renderSettings(){
   minus.setAttribute('aria-label','Diminuir '+label.toLowerCase());plus.setAttribute('aria-label','Aumentar '+label.toLowerCase());
   row.append(minus,value,plus);group.append(element('p','',label),row);timing.append(group);
  });
- content.append(timing,actionButton('Gerenciar áudios das frases','audio-list',undefined,'edit-shortcuts'));completeView();
+ content.append(timing,actionButton('Gerenciar áudios das frases','audio-list',undefined,'edit-shortcuts'),caregiverCard());completeView();
 }
 function changeTime(key,step){
  if(!['dwellMs','scanMs','debounceMs'].includes(key))return;
@@ -768,6 +801,248 @@ function refreshControlStatus(){
  for(const button of content.querySelectorAll('[data-action="time"]')){const options=button.dataset.setting==='debounceMs'?DEBOUNCE_OPTIONS:TIME_OPTIONS,index=options.indexOf(settings[button.dataset.setting]);button.disabled=Number(button.dataset.index)<0?index===0:index===options.length-1;}
 }
 /* FIM extension.js */
+
+
+/* INICIO pain-training.js */
+const PAIN_PAGES = [
+  [
+    {id:'hand-left',label:'Mão esquerda',place:'na mão esquerda'},
+    {id:'hand-right',label:'Mão direita',place:'na mão direita'},
+    {id:'arm-left',label:'Braço esquerdo',place:'no braço esquerdo'},
+    {id:'arm-right',label:'Braço direito',place:'no braço direito'},
+    {id:'foot-left',label:'Pé esquerdo',place:'no pé esquerdo'},
+    {id:'foot-right',label:'Pé direito',place:'no pé direito'}
+  ],
+  [
+    {id:'leg-left',label:'Perna esquerda',place:'na perna esquerda'},
+    {id:'leg-right',label:'Perna direita',place:'na perna direita'},
+    {id:'back',label:'Costas',place:'nas costas'},
+    {id:'neck',label:'Pescoço',place:'no pescoço'},
+    {id:'head',label:'Cabeça',place:'na cabeça'},
+    {id:'torso',label:'Barriga / Peito',choices:true}
+  ]
+];
+const PAIN_LOCATIONS=Object.fromEntries(PAIN_PAGES.flat().map(item=>[item.id,item]));
+PAIN_LOCATIONS.belly={id:'belly',label:'Barriga',place:'na barriga'};
+PAIN_LOCATIONS.chest={id:'chest',label:'Peito',place:'no peito'};
+PAIN_LOCATIONS.other={id:'other',label:'Outro lugar',place:'em outro lugar'};
+let painPage=0,painNoticeTimer;
+let trainingActive=false,trainingPaused=false,trainingLevel=0,trainingReady=false,trainingSuccess=false,trainingCompleted=false;
+let trainingPulseTimer,trainingToneContext,trainingToneNode,trainingToneGain,trainingToneSequence=0;
+const TRAINING_LEVELS=[
+  {title:'Nível 1 — Entender o ritmo',mission:'Acione quando acender.',target:'rhythm',items:[['rhythm','Acione quando acender']]},
+  {title:'Nível 2 — Escolher entre 2',mission:'Escolha SIM.',target:'yes',items:[['yes','SIM'],['no','NÃO']]},
+  {title:'Nível 3 — Navegar em grade',mission:'Encontre e acione: Música.',target:'music',items:[['water','Água'],['music','Música'],['talk','Falar'],['settings','Ajustes']]}
+];
+function cancelPainNotice(){
+  clearTimeout(painNoticeTimer);
+  const card=content?.querySelector('.pain-confirmation');
+  if(card){card.classList.remove('is-confirming');card.textContent='Selecione a região para avisar.';}
+}
+function painConfirmationSlot(){
+  const card=element('div','pain-confirmation','Selecione a região para avisar.');
+  card.setAttribute('role','status');card.setAttribute('aria-live','polite');card.setAttribute('aria-atomic','true');
+  return card;
+}
+function openPain(){painPage=0;renderPain();}
+function renderPain(){
+  setView('Onde está a dor?','Escolha a região. Barriga / Peito permite indicar uma das duas opções.','pain');
+  const grid=element('div','phrase-grid');
+  grid.setAttribute('role','group');grid.setAttribute('aria-label','Regiões de dor');
+  PAIN_PAGES[painPage].forEach(item=>{
+    const button=actionButton(item.label,'pain-location',undefined,'phrase-card');
+    button.dataset.pain=item.id;grid.append(button);
+  });
+  const row=element('div','pagination'),previous=actionButton('Página Anterior','pain-page',-1),next=actionButton('Próxima Página','pain-page',1);
+  previous.disabled=painPage===0;next.disabled=painPage===PAIN_PAGES.length-1;row.append(previous,next);
+  content.append(painConfirmationSlot(),grid,element('p','page-count','Página '+(painPage+1)+' de '+PAIN_PAGES.length),row);
+  completeView();
+}
+function renderTorsoPain(){
+  setView('Onde está a dor?','Escolha barriga ou peito.','pain-torso');
+  const grid=element('div','phrase-grid');
+  ['belly','chest'].forEach(id=>{
+    const button=actionButton(PAIN_LOCATIONS[id].label,'pain-location',undefined,'phrase-card');
+    button.dataset.pain=id;grid.append(button);
+  });
+  content.append(painConfirmationSlot(),grid,actionButton('Voltar às regiões','pain-return',undefined,'edit-shortcuts'));
+  completeView();
+}
+function selectPain(id){
+  const location=PAIN_LOCATIONS[id];if(!location)return;
+  if(location.choices){renderTorsoPain();return;}
+  stopSpeech();
+  const card=content.querySelector('.pain-confirmation');
+  if(!card)return;
+  const text='Estou com dor '+location.place+'.';
+  card.textContent='Avisando: dor '+location.place;
+  card.classList.add('is-confirming');
+  painNoticeTimer=setTimeout(()=>{
+    if(!card.isConnected)return;
+    card.classList.remove('is-confirming');card.textContent='Selecione a região para avisar.';
+  },3000);
+  void speakTTS(text,speechSequence);
+}
+function caregiverCard(){
+  const card=element('aside','caregiver-card');
+  card.append(element('h3','','Dicas para o cuidador'));
+  const list=element('ul');
+  ['Faça sessões curtas, de 3–5 minutos.','Não apresse verbalmente a pessoa.','Comece no horário em que ela estiver mais descansada.'].forEach(text=>list.append(element('li','',text)));
+  card.append(list);return card;
+}
+function stopTrainingTone(){
+  trainingToneSequence++;
+  try{trainingToneNode?.stop();}catch{}
+  try{trainingToneNode?.disconnect();trainingToneGain?.disconnect();}catch{}
+  trainingToneNode=trainingToneGain=undefined;
+}
+async function playTrainingTone(){
+  stopTrainingTone();const sequence=trainingToneSequence;
+  try{
+    const Constructor=window.AudioContext??globalThis.AudioContext??window.webkitAudioContext;
+    if(!Constructor)return;
+    trainingToneContext??=new Constructor();
+    if(trainingToneContext.state!=='running')await trainingToneContext.resume();
+    if(sequence!==trainingToneSequence||!trainingActive||trainingPaused||trainingToneContext.state!=='running')return;
+    const now=trainingToneContext.currentTime;
+    const oscillator=trainingToneContext.createOscillator(),gain=trainingToneContext.createGain();
+    trainingToneNode=oscillator;trainingToneGain=gain;
+    oscillator.type='sine';oscillator.frequency.value=520;
+    gain.gain.setValueAtTime(0,now);
+    gain.gain.linearRampToValueAtTime(0.025,now+0.02);
+    gain.gain.linearRampToValueAtTime(0,now+0.16);
+    oscillator.connect(gain);gain.connect(trainingToneContext.destination);
+    oscillator.start(now);oscillator.stop(now+0.16);
+  }catch{/* O feedback visual permanece disponível sem som. */}
+}
+function stopTrainingPulse(){
+  clearTimeout(trainingPulseTimer);trainingReady=false;
+  const target=content?.querySelector('[data-training-choice="rhythm"]');
+  target?.classList.remove('is-ready');
+}
+function finishTraining(){
+  stopTrainingPulse();stopTrainingTone();
+  trainingActive=false;trainingPaused=false;trainingSuccess=false;trainingCompleted=false;
+  document.documentElement.classList.remove('training-active');
+}
+function updateFeatureChrome(){
+  document.documentElement.classList.toggle('training-active',trainingActive);
+  const painNavigation=document.querySelector('#pain-navigation');
+  if(painNavigation)painNavigation.hidden=!view.startsWith('pain');
+  const pause=document.querySelector('#training-pause');
+  if(pause)pause.hidden=!trainingActive;
+  const next=document.querySelector('#training-next');
+  if(next){
+    next.hidden=!trainingActive||trainingPaused;
+    next.disabled=!trainingSuccess;
+    next.textContent=trainingLevel===2?'Concluir treino':'Próximo nível';
+    if(trainingSuccess)next.dataset.trainingTarget='true';else delete next.dataset.trainingTarget;
+  }
+  const footerHub=document.querySelector('#shortcuts-back');
+  if(footerHub){
+    if(trainingActive&&trainingPaused)footerHub.dataset.trainingTarget='true';
+    else delete footerHub.dataset.trainingTarget;
+  }
+}
+function trainingTargets(){
+  if(!trainingActive)return;
+  // Only mission cards, pause and the enabled next-step participate in scan.
+  // All use the same AccessibleButton instances, store, clock and debounce.
+  controller.buttons=activeButtons.filter(item=>item.element.dataset.trainingTarget!==undefined||item.element.dataset.action==='training-pause');
+  controller.reset();
+}
+function startTrainingPulse(){
+  stopTrainingPulse();
+  if(!trainingActive||trainingPaused||trainingLevel!==0||trainingSuccess)return;
+  const button=content.querySelector('[data-training-choice="rhythm"]');
+  if(!button)return;
+  const tick=()=>{
+    if(!trainingActive||trainingPaused||trainingLevel!==0||trainingSuccess||!button.isConnected)return;
+    trainingReady=!trainingReady;
+    button.classList.toggle('is-ready',trainingReady);
+    const light=content.querySelector('.training-light');
+    if(light)light.textContent=trainingReady?'Aceso — pode acionar':'Aguarde a luz';
+    const state=accessibilityStore.getState();
+    trainingPulseTimer=setTimeout(tick,state.mode==='dwell'?state.dwellMs:state.scanMs);
+  };
+  const state=accessibilityStore.getState();
+  trainingPulseTimer=setTimeout(tick,state.mode==='dwell'?state.dwellMs:state.scanMs);
+}
+function openTraining(opener){
+  finishTraining();trainingActive=true;trainingLevel=0;trainingPaused=false;
+  showInternal(opener);renderTrainingLevel();
+}
+function renderTrainingLevel(){
+  stopTrainingPulse();stopTrainingTone();trainingPaused=false;trainingSuccess=false;trainingCompleted=false;
+  const level=TRAINING_LEVELS[trainingLevel];
+  setView('Modo Treino',level.title,'training');
+  content.append(element('h3','training-mission',level.mission));
+  const light=element('p','training-light',trainingLevel===0?'Aguarde a luz':'Use o destaque ou o modo de controle configurado.');
+  light.setAttribute('role','status');content.append(light);
+  const grid=element('div','training-grid training-level-'+trainingLevel);
+  level.items.forEach(([id,label])=>{
+    const button=actionButton(label,'training-choice',undefined,'training-card');
+    button.dataset.trainingChoice=id;button.dataset.trainingTarget='true';grid.append(button);
+  });
+  const feedback=element('div','training-feedback','Você pode tentar quantas vezes quiser.');
+  feedback.setAttribute('role','status');feedback.setAttribute('aria-live','polite');
+  content.append(grid,feedback,caregiverCard());completeView();startTrainingPulse();
+}
+function chooseTraining(id){
+  if(!trainingActive||trainingPaused)return;
+  const target=TRAINING_LEVELS[trainingLevel].target;
+  if(id!==target||(trainingLevel===0&&!trainingReady)){
+    const feedback=content.querySelector('.training-feedback');
+    if(feedback)feedback.textContent='Continue no seu ritmo. A próxima oportunidade vem logo.';
+    return;
+  }
+  if(trainingSuccess)return;
+  trainingSuccess=true;stopTrainingPulse();
+  const visibleFeedback=content.querySelector('.training-light');
+  if(visibleFeedback){visibleFeedback.textContent='Muito bem! Você conseguiu!';visibleFeedback.classList.add('is-success');}
+  const feedback=content.querySelector('.training-feedback');
+  if(feedback){feedback.textContent=trainingLevel===2?'Você conseguiu! Os três níveis estão completos.':'Muito bem! Você conseguiu!';feedback.classList.add('is-success');}
+  const next=document.querySelector('#training-next');
+  if(next){next.disabled=false;next.dataset.trainingTarget='true';}
+  // Clear current dwell progress when offering the next step; do not activate it.
+  for(const button of activeButtons)button.cancelDwell();
+  trainingTargets();void playTrainingTone();
+}
+function nextTraining(){
+  if(!trainingActive||!trainingSuccess||trainingPaused)return;
+  if(trainingLevel<2){trainingLevel++;renderTrainingLevel();}
+  else pauseTraining(true);
+}
+function pauseTraining(completed=false){
+  if(!trainingActive)return;
+  stopTrainingPulse();stopTrainingTone();trainingPaused=true;trainingCompleted=completed;
+  setView(completed?'Muito bem! Treino concluído':'Pausa para descansar',completed?'Você conseguiu. Agora pode descansar e voltar quando quiser.':'Descanse o tempo que precisar. Nada será aberto durante esta pausa.','training-rest');
+  const resume=actionButton(completed?'Treinar novamente':'Retomar treino','training-resume',undefined,'training-card');
+  resume.dataset.trainingTarget='true';
+  content.append(resume,caregiverCard());completeView();
+}
+function resumeTraining(){
+  if(!trainingActive)return;
+  if(trainingCompleted)trainingLevel=0;
+  trainingPaused=false;renderTrainingLevel();
+}
+// Explicit navigation may be clicked, or activated by keyboard, in scan mode.
+// It still goes through controller.activate and the configured global debounce.
+function interceptTrainingNavigation(event){
+  if(!trainingActive)return;
+  const button=event.target.closest?.('button[data-action]');
+  if(!button||button.dataset.trainingTarget!==undefined)return;
+  if(event.type==='keydown'&&![' ','Enter'].includes(event.key))return;
+  if(!['training-pause','hub','back','help'].includes(button.dataset.action))return;
+  event.preventDefault();event.stopImmediatePropagation();
+  if(!event.repeat){
+    const instance=activeButtons.find(item=>item.element===button);
+    if(instance)controller.activate(instance,'direct');
+  }
+}
+document.addEventListener('click',interceptTrainingNavigation,true);
+document.addEventListener('keydown',interceptTrainingNavigation,true);
+/* FIM pain-training.js */
 
 /* INICIO app.js */
 const home = document.querySelector('#home');
@@ -837,6 +1112,7 @@ function actionButton(label, action, index, className = '') {
   return button;
 }
 function bindActiveSurface() {
+  updateFeatureChrome();
   for (const button of activeButtons) button.destroy();
   activeButtons = [];
   home.inert = shortcutsDialog.open || helpDialog.open;
@@ -850,6 +1126,7 @@ function bindActiveSurface() {
     }));
   }
   controller.reset();
+  trainingTargets();
   refreshControlStatus();
 }
 function setView(heading, description, nextView) {
@@ -884,6 +1161,7 @@ function openCategory(key, opener) {
   renderCategory();
 }
 function closeShortcuts() {
+  finishTraining();
   stopSpeech();
   shortcutsDialog.close();
   bindActiveSurface();
@@ -945,6 +1223,7 @@ async function playHelpSound() {
     : 'Som indisponível ou bloqueado. O alerta visual continua ativo.';
 }
 function openHelp(opener) {
+  if(trainingActive){localStatus('Você pode pausar e descansar a qualquer momento.');return;}
   stopSpeech();
   if (!helpDialog.open) {
     helpReturnFocus = opener;
@@ -963,6 +1242,9 @@ function closeHelp() {
 }
 
 function handleAction(button) {
+  if(trainingActive && !['training-choice','training-next','training-pause','training-resume','hub','back','help'].includes(button.dataset.action)){
+    localStatus('Continue no seu ritmo. No treino, nada será aberto.');return;
+  }
   const index = Number(button.dataset.index);
   switch (button.dataset.action) {
     case 'category': openCategory(button.dataset.category, button); break;
@@ -977,9 +1259,18 @@ function handleAction(button) {
     case 'open-shortcut': openExternal(shortcuts.get(category)[index].url); break;
     case 'phrases': openPhrases(button); break;
     case 'speak-phrase': void speakPhrase(button.dataset.phrase,button); break;
-    case 'phrase': PHRASES[button.dataset.phrase].choices ? renderChoices(button.dataset.phrase) : void speakPhrase(button.dataset.phrase,button); break;
+    case 'phrase': button.dataset.phrase==='pain' ? openPain() : PHRASES[button.dataset.phrase].choices ? renderChoices(button.dataset.phrase) : void speakPhrase(button.dataset.phrase,button); break;
     case 'phrase-page': phrasePage=Math.max(0,Math.min(PHRASE_PAGES.length-1,phrasePage+index));renderPhrases();break;
     case 'phrases-return':renderPhrases();break;
+    case 'pain-location':selectPain(button.dataset.pain);break;
+    case 'pain-page':painPage=Math.max(0,Math.min(PAIN_PAGES.length-1,painPage+index));renderPain();break;
+    case 'pain-return':renderPain();break;
+    case 'pain-other':selectPain('other');break;
+    case 'training-start':openTraining(button);break;
+    case 'training-choice':chooseTraining(button.dataset.trainingChoice);break;
+    case 'training-next':nextTraining();break;
+    case 'training-pause':pauseTraining();break;
+    case 'training-resume':resumeTraining();break;
     case 'settings':showInternal(button);renderSettings();break;
     case 'settings-return':renderSettings();break;
     case 'mode':accessibilityStore.setSettings({mode:button.dataset.mode});break;
@@ -1035,6 +1326,9 @@ window.addEventListener('pagehide', () => { stopSpeech(); sound.stop(); controll
 window.addEventListener('blur',updateMode);
 window.addEventListener('focus',updateMode);
 document.addEventListener('visibilitychange',updateMode);
+accessibilityStore.subscribe(()=>{for(const button of activeButtons)button.cancelDwell();if(trainingActive)startTrainingPulse();});
+window.addEventListener('blur',stopTrainingTone);
+document.addEventListener('visibilitychange',()=>{if(trainingActive&&document.hidden)pauseTraining();});
 
 /* FIM app.js */
 })();
